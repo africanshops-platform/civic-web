@@ -15,6 +15,7 @@ import { useSelector } from "react-redux";
 import { QueryClient, QueryClientProvider } from "react-query";
 import withAppProviders from "./withAppProviders";
 import AuthenticationProvider from "./auth/AuthenticationProvider";
+import StepUpDialog from "./configs/data/stepUp/StepUpDialog";
 
 // import axios from 'axios';
 /**
@@ -73,6 +74,8 @@ function App() {
               >
                 <FuseLayout layouts={themeLayouts} />
               </SnackbarProvider>
+              {/* F30: asks for the authenticator code when a payment needs it, then the request is repeated */}
+              <StepUpDialog />
             </AuthenticationProvider>
           </FuseTheme>
         </CacheProvider>
