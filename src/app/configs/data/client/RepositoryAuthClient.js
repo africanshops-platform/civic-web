@@ -6,6 +6,7 @@ import { getAdminAccessToken } from '../utils/opsUtils';
 import { API_ENDPOINTS } from './serverEndpoints/endpoints';
 import { dropKycHints, isKycRequiredMessage } from 'app/main/zrootclient/civic-shared/kyc/kycHint';
 import jwtAuthConfig from 'src/app/auth/services/jwt/jwtAuthConfig';
+import { STEP_UP_HEADER, requestStepUp, stepUpChallengeOf } from '../stepUp/stepUp';
 
 // ─── Token-refresh state (module-level so all AuthApi() instances share it) ──
 let isRefreshing = false;
@@ -85,6 +86,12 @@ export function AuthApi() {
 		async (error) => {
 			const originalRequest = error.config;
 
+			// A 401 on a request that opted out (the close-account password check) means "wrong password", not "session
+			// expired": hand the error back and keep the user signed in.
+			if (error?.response?.status === 401 && originalRequest?.skipSessionExpiry) {
+				return Promise.reject(error);
+			}
+
 			if (error?.response?.status === 401) {
 				// Already retried once → the refreshed token is also being rejected.
 				// Stop here and log the user out to avoid an infinite loop.
@@ -124,6 +131,22 @@ export function AuthApi() {
 				}
 			}
 
+			// F30: a payment that needs the authenticator code. Ask for it, then repeat the same request with the approval.
+			const challenge = stepUpChallengeOf(error);
+
+			if (challenge && !originalRequest._stepUpTried) {
+				originalRequest._stepUpTried = true;
+
+				try {
+					const approvedId = await requestStepUp(challenge);
+					originalRequest.headers = { ...originalRequest.headers, [STEP_UP_HEADER]: approvedId };
+
+					return Api(originalRequest);
+				} catch (cancelled) {
+					return Promise.reject(error); // closed the dialog: nothing moved, no scary message
+				}
+			}
+
 			if (error?.response?.status === 403) {
 				if (isKycRequiredMessage(error.response?.data?.message)) dropKycHints();
 				toast.error(
@@ -144,6 +167,20 @@ export function AuthApi() {
  * Gateway endpoints for User account/profile settings functionality
  *********************************************************************************************** */
 
+/**
+ * F30: authenticator set-up and the step-up approval. A PLAIN client: no refresh-and-logout interceptor, because a wrong code answers 401
+ * and must show "wrong code", not end the session.
+ */
+export function PlainAuthApi() {
+	return axios.create({ baseURL: baseUrl, headers: { 'Content-Type': 'application/json', userauthcredential: `${getAdminAccessToken()}` } });
+}
+
+export const setup2fa = () => PlainAuthApi().post('/auth-user/2fa/setup');
+export const confirm2fa = (totpCode) => PlainAuthApi().post('/auth-user/2fa/confirm', { totpCode });
+export const disable2fa = ({ password, totpCode }) => PlainAuthApi().delete('/auth-user/2fa', { data: { password, totpCode } });
+export const setProtectAll = (enabled) => PlainAuthApi().put('/auth-user/2fa/protect-all', { enabled });
+export const verifyStepUp = ({ challengeId, code }) => PlainAuthApi().post('/user/step-up/verify', { challengeId, code });
+
 export const getApiAuthUser = () => AuthApi().get(`/auth-user/profile/get-details`); // Msvs => (Done)
 export const getApiMinimizedAuthUser = () => AuthApi().get(`/users/minimized/authuser`);
 
@@ -163,7 +200,12 @@ export const clientLoggedInResetEmail = (formData) =>
 export const clientComfirmActivateNewEmail = (formData) =>
 	AuthApi().put('/auth-user/loggedin/settings/change-email/confirm ', formData);
 
-export const closeUserAccount = (formData) => AuthApi().put('/auth-user/loggedin/settings/close-account ', formData);
+export const closeUserAccount = (formData) =>
+	AuthApi().put('/auth-user/loggedin/settings/close-account', formData, { skipSessionExpiry: true });
+
+/** Read-only: can this account be closed right now, and if not, why. */
+export const getCloseAccountReadiness = () =>
+	AuthApi().get('/auth-user/loggedin/settings/close-account/readiness', { skipSessionExpiry: true });
 
 /** **********************************************************************************************
  * END: USER ACCOUNT/PROFILE SETTINGS OPERATIONS

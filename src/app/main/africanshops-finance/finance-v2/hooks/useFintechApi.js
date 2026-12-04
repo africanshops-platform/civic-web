@@ -1,3 +1,4 @@
+import { apiErrorMessage } from 'app/utils/apiErrorMessage';
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { AuthApi } from 'app/configs/data/client/RepositoryAuthClient';
 
@@ -30,7 +31,7 @@ function makeHook(fetcher) {
         const result = await fetcher(...args);
         setData(result);
       } catch (err) {
-        setError(err?.response?.data?.message ?? err?.message ?? 'Request failed');
+        setError(apiErrorMessage(err, 'Request failed'));
       } finally {
         setIsLoading(false);
         setIsFetching(false);
@@ -122,7 +123,7 @@ export function useWalletBeneficiaryActions(accountNumber) {
     try {
       return unwrap(await run());
     } catch (err) {
-      throw new Error(err?.response?.data?.message ?? fallback);
+      throw new Error(apiErrorMessage(err, fallback));
     }
   }, []);
   return {
@@ -153,7 +154,7 @@ export function useFixedDepositActions(accountNumber) {
     try {
       return unwrap(await run());
     } catch (err) {
-      throw new Error(err?.response?.data?.message ?? fallback);
+      throw new Error(apiErrorMessage(err, fallback));
     }
   }, []);
   return {
@@ -190,7 +191,7 @@ export function useCreateFintechAccount() {
       const res = await AuthApi().post('/fintech-accounts/user/account/create', payload);
       return unwrap(res);
     } catch (err) {
-      const msg = err?.response?.data?.message ?? 'Account creation failed';
+      const msg = apiErrorMessage(err, 'Account creation failed');
       setError(msg);
       throw new Error(msg);
     } finally {
@@ -212,7 +213,7 @@ export function useTransfer() {
       const res = await AuthApi().post('/fintech-accounts/user/transaction/transfer', payload);
       return unwrap(res);
     } catch (err) {
-      const msg = err?.response?.data?.message ?? 'Transfer failed';
+      const msg = apiErrorMessage(err, 'Transfer failed');
       setError(msg);
       throw new Error(msg);
     } finally {
@@ -237,7 +238,7 @@ export function useResolveAccountNumber() {
       });
       return unwrap(res);
     } catch (err) {
-      const msg = err?.response?.data?.message ?? 'Could not resolve account. Check the number and bank.';
+      const msg = apiErrorMessage(err, 'Could not resolve account. Check the number and bank.');
       setError(msg);
       throw new Error(msg);
     } finally {
@@ -264,7 +265,7 @@ export function useResolveInternalAccount() {
       const res = await AuthApi().get(`/fintech-accounts/user/account/resolve/${accountNumber}`);
       return unwrap(res);
     } catch (err) {
-      const msg = err?.response?.data?.message ?? 'Account not found';
+      const msg = apiErrorMessage(err, 'Account not found');
       setError(msg);
       throw new Error(msg);
     } finally {
@@ -286,7 +287,7 @@ export function useAddBeneficiary() {
       const res = await AuthApi().post('/fintech-accounts/user/beneficiary/add', payload);
       return unwrap(res);
     } catch (err) {
-      const msg = err?.response?.data?.message ?? 'Could not add beneficiary';
+      const msg = apiErrorMessage(err, 'Could not add beneficiary');
       setError(msg);
       throw new Error(msg);
     } finally {
@@ -308,7 +309,7 @@ export function useDeleteBeneficiary() {
       const res = await AuthApi().delete(`/fintech-accounts/user/beneficiary/${beneficiaryId}/delete?accountNumber=${accountNumber}`);
       return unwrap(res);
     } catch (err) {
-      const msg = err?.response?.data?.message ?? 'Could not remove beneficiary';
+      const msg = apiErrorMessage(err, 'Could not remove beneficiary');
       setError(msg);
       throw new Error(msg);
     } finally {
@@ -330,7 +331,7 @@ export function useRequestPinReset() {
       const res = await AuthApi().post('/fintech-accounts/user/account/pin/forgot/initiate');
       return unwrap(res);
     } catch (err) {
-      const msg = err?.response?.data?.message ?? 'Could not send reset code';
+      const msg = apiErrorMessage(err, 'Could not send reset code');
       setError(msg);
       throw new Error(msg);
     } finally {
@@ -353,7 +354,7 @@ export function useConfirmPinReset() {
       return unwrap(res);
     } catch (err) {
       const status = err?.response?.status;
-      let msg = err?.response?.data?.message ?? 'Could not reset PIN';
+      let msg = apiErrorMessage(err, 'Could not reset PIN');
       if (status === 410) msg = 'Code expired. Please start again.';
       if (status === 429) msg = 'Too many attempts. Please start again.';
       setError(msg);
@@ -378,7 +379,7 @@ export function useChangePin() {
       const res = await AuthApi().put(`/fintech-accounts/user/account/${accountNumber}/change-pin`, payload);
       return unwrap(res);
     } catch (err) {
-      const msg = err?.response?.data?.message ?? 'Could not change PIN';
+      const msg = apiErrorMessage(err, 'Could not change PIN');
       setError(msg);
       throw new Error(msg);
     } finally {
@@ -406,7 +407,7 @@ export function useSetTransferLimits() {
       const res = await AuthApi().put(`/fintech-accounts/user/account/${accountNumber}/transfer-limits`, payload);
       return unwrap(res);
     } catch (err) {
-      const msg = err?.response?.data?.message ?? 'Could not update transfer limits';
+      const msg = apiErrorMessage(err, 'Could not update transfer limits');
       setError(msg);
       throw new Error(msg);
     } finally {
@@ -429,7 +430,7 @@ export function useConfirmTransferLimitIncrease() {
       const res = await AuthApi().post(`/fintech-accounts/user/account/${accountNumber}/transfer-limits/confirm`, { otp });
       return unwrap(res);
     } catch (err) {
-      const msg = err?.response?.data?.message ?? 'Could not confirm the code';
+      const msg = apiErrorMessage(err, 'Could not confirm the code');
       setError(msg);
       throw new Error(msg);
     } finally {
@@ -531,7 +532,7 @@ export function useVerifyWalletFunding() {
       const res = await AuthApi().post(`/fintech-accounts/user/account/${accountNumber}/fund/verify`, { reference });
       return unwrap(res);
     } catch (err) {
-      const msg = err?.response?.data?.message ?? 'Could not confirm payment';
+      const msg = apiErrorMessage(err, 'Could not confirm payment');
       setError(msg);
       throw new Error(msg);
     } finally {
@@ -553,7 +554,7 @@ export function useProvisionMyDva() {
       const res = await AuthApi().post(`/fintech-accounts/user/account/${accountNumber}/provision-dva`);
       return unwrap(res);
     } catch (err) {
-      const msg = err?.response?.data?.message ?? 'Could not set up receive-money account';
+      const msg = apiErrorMessage(err, 'Could not set up receive-money account');
       setError(msg);
       throw new Error(msg);
     } finally {
@@ -575,7 +576,7 @@ export function useWithdrawalInitiate() {
       const res = await AuthApi().post('/fintech-accounts/user/withdrawal/initiate', payload);
       return unwrap(res);
     } catch (err) {
-      const msg = err?.response?.data?.message ?? 'Withdrawal initiation failed';
+      const msg = apiErrorMessage(err, 'Withdrawal initiation failed');
       setError(msg);
       throw new Error(msg);
     } finally {
@@ -598,7 +599,7 @@ export function useWithdrawalConfirm() {
       return unwrap(res);
     } catch (err) {
       const status = err?.response?.status;
-      let msg = err?.response?.data?.message ?? 'Confirmation failed';
+      let msg = apiErrorMessage(err, 'Confirmation failed');
       if (status === 410) msg = 'OTP expired. Please start a new withdrawal.';
       if (status === 429) msg = 'Too many attempts. Withdrawal cancelled.';
       setError(msg);
@@ -622,7 +623,7 @@ export function useExternalTransferInitiate() {
       const res = await AuthApi().post('/fintech-accounts/user/transfer/external/initiate', payload);
       return unwrap(res);
     } catch (err) {
-      const msg = err?.response?.data?.message ?? 'Transfer initiation failed';
+      const msg = apiErrorMessage(err, 'Transfer initiation failed');
       setError(msg);
       throw new Error(msg);
     } finally {
@@ -645,7 +646,7 @@ export function useExternalTransferConfirm() {
       return unwrap(res);
     } catch (err) {
       const status = err?.response?.status;
-      let msg = err?.response?.data?.message ?? 'Confirmation failed';
+      let msg = apiErrorMessage(err, 'Confirmation failed');
       if (status === 410) msg = 'OTP expired. Please start a new transfer.';
       if (status === 429) msg = 'Too many attempts. Transfer cancelled.';
       setError(msg);
@@ -669,7 +670,7 @@ export function useOpenSavings() {
       const res = await AuthApi().post(`/fintech-accounts/user/account/${accountNumber}/savings/open`);
       return unwrap(res);
     } catch (err) {
-      const msg = err?.response?.data?.message ?? 'Failed to open savings account';
+      const msg = apiErrorMessage(err, 'Failed to open savings account');
       setError(msg);
       throw new Error(msg);
     } finally {
@@ -692,7 +693,7 @@ export function useFundHighYield() {
       const res = await AuthApi().post(`/fintech-accounts/user/account/${accountNumber}/high-yield/fund`, { amountKobo, transactionPin });
       return unwrap(res);
     } catch (err) {
-      const msg = err?.response?.data?.message ?? 'Failed to fund High-Yield savings';
+      const msg = apiErrorMessage(err, 'Failed to fund High-Yield savings');
       setError(msg);
       throw new Error(msg);
     } finally {
@@ -714,7 +715,7 @@ export function useWithdrawHighYield() {
       const res = await AuthApi().post(`/fintech-accounts/user/account/${accountNumber}/high-yield/withdraw`, { amountKobo, transactionPin });
       return unwrap(res);
     } catch (err) {
-      const msg = err?.response?.data?.message ?? 'Failed to withdraw from High-Yield savings';
+      const msg = apiErrorMessage(err, 'Failed to withdraw from High-Yield savings');
       setError(msg);
       throw new Error(msg);
     } finally {
@@ -740,7 +741,7 @@ export function useOpenWallet() {
       const res = await AuthApi().post(`/fintech-accounts/user/account/${accountNumber}/wallets/open`, { currency });
       return unwrap(res);
     } catch (err) {
-      const msg = err?.response?.data?.message ?? 'Failed to open wallet';
+      const msg = apiErrorMessage(err, 'Failed to open wallet');
       setError(msg);
       throw new Error(msg);
     } finally {
@@ -762,7 +763,7 @@ export function useCrossCurrencyTransfer() {
       const res = await AuthApi().post('/fintech-accounts/user/transaction/cross-currency-transfer', payload);
       return unwrap(res);
     } catch (err) {
-      const msg = err?.response?.data?.message ?? 'Transfer failed';
+      const msg = apiErrorMessage(err, 'Transfer failed');
       setError(msg);
       throw new Error(msg);
     } finally {
@@ -787,7 +788,7 @@ export function useSubmitNationalId() {
       });
       return unwrap(res);
     } catch (err) {
-      const msg = err?.response?.data?.message ?? 'Could not submit National ID';
+      const msg = apiErrorMessage(err, 'Could not submit National ID');
       setError(msg);
       throw new Error(msg);
     } finally {
@@ -812,7 +813,7 @@ export function useSubmitIdentity() {
       });
       return unwrap(res);
     } catch (err) {
-      const msg = err?.response?.data?.message ?? 'Could not verify BVN/NIN';
+      const msg = apiErrorMessage(err, 'Could not verify BVN/NIN');
       setError(msg);
       throw new Error(msg);
     } finally {
@@ -836,7 +837,7 @@ export function useSubmitUtilityBill() {
       });
       return unwrap(res);
     } catch (err) {
-      const msg = err?.response?.data?.message ?? 'Could not submit utility bill';
+      const msg = apiErrorMessage(err, 'Could not submit utility bill');
       setError(msg);
       throw new Error(msg);
     } finally {
