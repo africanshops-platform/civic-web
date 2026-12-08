@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Alert, Box, Button, CircularProgress, MenuItem, TextField, Typography } from '@mui/material';
 import LockOutlinedIcon from '@mui/icons-material/LockOutlined';
-import { toast } from 'react-toastify';
+import { toast } from 'app/shared-components/toast';
 import { useAboutYou, useSaveAboutYou } from 'app/configs/data/server-calls/auth/userapp/a_kyc/useKycRepo';
 
 const GENDERS = [

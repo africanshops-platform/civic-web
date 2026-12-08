@@ -9,7 +9,7 @@ import Switch from "@mui/material/Switch";
 import FormHelperText from "@mui/material/FormHelperText";
 import _ from "@lodash";
 import { useEffect } from "react";
-import { toast } from "react-toastify";
+import { toast } from 'app/shared-components/toast';
 import {
   useGetNotificationPreferences,
   useUpdateNotificationPreferences,
