@@ -27,7 +27,7 @@ import {
   useTransferToShopWalletMutation,
   useUpdateMyShopAccountMutation,
 } from "app/configs/data/server-calls/shopwithdrawals/useShopWithdrawals";
-import { toast } from "react-toastify";
+import { toast } from 'app/shared-components/toast';
 import { useEffect, useState } from "react";
 import { useUpdateUserWalletAccountDetailsMutation } from "app/configs/data/server-calls/userwalletaccountdetails/useUserWalletAccountDetails";
 /**

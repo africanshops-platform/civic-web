@@ -2,7 +2,7 @@ import { useState } from 'react';
 import Button from '@mui/material/Button';
 import { PendingButton, ProcessingState } from 'app/shared-components/loading';
 import { useVerify2faLogin } from 'app/configs/data/server-calls/auth/admin-auth';
-import { toast } from 'react-toastify';
+import { toast } from 'app/shared-components/toast';
 import CodeEntry from './CodeEntry';
 import { cleanTwoFactorCode, isValidLoginCode } from '../twoFactorLogin';
 
