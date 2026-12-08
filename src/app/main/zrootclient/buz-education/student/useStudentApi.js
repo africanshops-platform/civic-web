@@ -1,5 +1,5 @@
 import { useMutation, useQuery } from 'react-query';
-import { toast } from 'react-toastify';
+import { toast } from 'app/shared-components/toast';
 import { Api } from 'app/configs/data/client/RepositoryClient';
 import { AuthApi } from 'app/configs/data/client/RepositoryAuthClient';
 import { setMustChangePassword, startStudentSession } from './studentSession';

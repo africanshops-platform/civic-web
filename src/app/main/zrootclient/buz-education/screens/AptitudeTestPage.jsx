@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { Alert, Button, CircularProgress, FormControlLabel, Radio, RadioGroup } from '@mui/material';
-import { toast } from 'react-toastify';
+import { toast } from 'app/shared-components/toast';
 import EducationPageShell from './EducationPageShell';
 import { useStartAptitude, useWardAction } from '../hooks/useEducationRepo';
 

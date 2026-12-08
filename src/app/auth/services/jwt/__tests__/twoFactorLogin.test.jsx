@@ -4,7 +4,7 @@ import TwoFactorLoginStep from '../components/TwoFactorLoginStep';
 import { signInLandingUrl, markSignedIn } from '../signInLanding';
 
 const mockMutate = jest.fn();
-jest.mock('react-toastify', () => ({ toast: { success: jest.fn(), error: jest.fn() } }));
+jest.mock('app/shared-components/toast', () => ({ toast: { success: jest.fn(), error: jest.fn() } }));
 jest.mock('app/configs/data/server-calls/auth/admin-auth', () => ({
   useVerify2faLogin: () => ({ mutate: mockMutate, isLoading: false, error: null }),
 }));

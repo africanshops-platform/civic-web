@@ -16,7 +16,7 @@ import {
 } from 'app/configs/data/client/RepositoryClient';
 import { useMutation, useQuery, useQueryClient } from 'react-query';
 import { useNavigate } from 'react-router';
-import { toast } from 'react-toastify';
+import { toast } from 'app/shared-components/toast';
 
 /**
  * Handles NestJS and generic API errors and displays appropriate toast messages.

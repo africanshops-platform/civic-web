@@ -14,7 +14,7 @@ jest.mock('../hooks/useEducationRepo', () => ({
 jest.mock('src/app/hooks/useCivicWebAuth', () => ({ __esModule: true, default: () => mockH.auth() }));
 jest.mock('react-router-dom', () => ({ ...jest.requireActual('react-router-dom'), useParams: () => ({ schoolId: 's1' }) }));
 jest.mock('./../screens/EducationPageShell', () => ({ __esModule: true, default: ({ children }) => <div>{children}</div> }));
-jest.mock('react-toastify', () => ({ toast: { error: jest.fn(), success: jest.fn() } }));
+jest.mock('app/shared-components/toast', () => ({ toast: { error: jest.fn(), success: jest.fn() } }));
 
 const tree = {
   school: { id: 's1', name: 'Federal University', lga: 'Abuja', state: 'FCT' },
