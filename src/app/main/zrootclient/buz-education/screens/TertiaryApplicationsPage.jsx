@@ -1,7 +1,7 @@
 import { useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { Alert, Button, Chip, CircularProgress } from '@mui/material';
-import { toast } from 'react-toastify';
+import { toast } from 'app/shared-components/toast';
 import EducationPageShell from './EducationPageShell';
 import { useMyTertiaryApplications, useUploadTertiaryDocument } from '../hooks/useEducationRepo';
 import { fileProblem, STATUS_WORDS } from '../tertiary';

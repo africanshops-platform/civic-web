@@ -23,7 +23,7 @@ import AccountSummaryWidget from "./sumarycard/AccountSummaryWidget";
 import { Controller, useForm, useFormContext } from "react-hook-form";
 import PreviousStatementWidget from "../widgets/PreviousStatementWidget";
 import { useTransferToShopWalletMutation } from "app/configs/data/server-calls/shopwithdrawals/useShopWithdrawals";
-import { toast } from "react-toastify";
+import { toast } from 'app/shared-components/toast';
 import { useEffect, useState } from "react";
 /**
  * The activities page.

@@ -7,7 +7,7 @@ import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import FingerprintIcon from '@mui/icons-material/Fingerprint';
 import ShieldOutlinedIcon from '@mui/icons-material/ShieldOutlined';
 import LockOutlinedIcon from '@mui/icons-material/LockOutlined';
-import { toast } from 'react-toastify';
+import { toast } from 'app/shared-components/toast';
 import KycFaceCard from './steps/KycFaceCard';
 import KycAboutYouCard from './steps/KycAboutYouCard';
 import KycDocumentCard from './steps/KycDocumentCard';

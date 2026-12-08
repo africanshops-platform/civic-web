@@ -83,10 +83,7 @@ export const useGetWebAuthnAuthOptions= () => useMutation(api.webauthnAuthOption
 export const useVerifyWebAuthnAuth    = () => useMutation(api.webauthnAuthVerify);
 
 // ─── Identity-KYC document upload (relayed through the backend, 2026-09-27) ──
-// Distinct from uploadDocumentImage below, which FinanceKycContent.jsx still
-// uses for the separate wallet-KYC flow (fintech-service) -- CLAUDE.md keeps
-// identity KYC and wallet KYC architecturally independent, so this fix stays
-// scoped to identity KYC only, not applied to that other, unrelated upload.
+// Identity KYC only; wallet KYC has its own upload below.
 // Relays through the same gateway endpoint civic-mobile already uses,
 // uploaded server-side as Cloudinary type:"authenticated" (never a
 // permanently-public URL) instead of this app's old direct-to-Cloudinary
@@ -108,30 +105,11 @@ export async function uploadIdentityDocumentImage(file) {
   return { url: res.data.url, publicId: res.data.publicId };
 }
 
-// ─── Cloudinary document image upload (wallet-KYC only — see above) ──────────
+// ─── Wallet-KYC document upload (reg-062) ───────────────────────────────────
+// Private storage through the gateway. Returns the link to submit.
 export async function uploadDocumentImage(file) {
-  const cloudName    = import.meta.env.VITE_CLOUDINARY_CLOUD_NAME;
-  const uploadPreset = import.meta.env.VITE_CLOUDINARY_UPLOAD_PRESET;
-
-  if (!cloudName || !uploadPreset) {
-    throw new Error(
-      'Cloudinary is not configured. Add VITE_CLOUDINARY_CLOUD_NAME and ' +
-      'VITE_CLOUDINARY_UPLOAD_PRESET to your .env file.'
-    );
-  }
-
-  const form = new FormData();
-  form.append('file', file);
-  form.append('upload_preset', uploadPreset);
-
-  const res = await fetch(
-    `https://api.cloudinary.com/v1_1/${cloudName}/image/upload`,
-    { method: 'POST', body: form }
-  );
-
-  const data = await res.json();
-  if (!res.ok) {
-    throw new Error(data?.error?.message || 'Document image upload failed. Please try again.');
-  }
-  return data.secure_url;
+  const base64 = await fileToBase64(file);
+  const res = await AuthApi().post('/fintech-accounts/user/account/kyc/upload-attachment', { base64 });
+  if (!res?.data?.url) throw new Error('Document upload failed. Please try again.');
+  return res.data.url;
 }
