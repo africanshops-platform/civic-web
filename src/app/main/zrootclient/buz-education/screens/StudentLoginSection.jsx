@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Button, Checkbox, Dialog, DialogActions, DialogContent, DialogTitle, FormControlLabel } from '@mui/material';
-import { toast } from 'react-toastify';
+import { toast } from 'app/shared-components/toast';
 import {
   useChildLogin,
   useDeleteChildLogin,

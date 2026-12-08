@@ -1,5 +1,5 @@
 import { useQuery, useMutation, useQueryClient } from 'react-query';
-import { toast } from 'react-toastify';
+import { toast } from 'app/shared-components/toast';
 import { AuthApi } from 'app/configs/data/client/RepositoryAuthClient';
 
 // v2 pages reuse every already-real hook from the v1 module untouched —

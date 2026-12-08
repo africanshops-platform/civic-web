@@ -3,7 +3,7 @@ import { QueryClient, QueryClientProvider } from 'react-query';
 
 const mockGet = jest.fn(() => Promise.resolve({ data: { availableBalance: 500000 } }));
 jest.mock('app/configs/data/client/RepositoryAuthClient', () => ({ AuthApi: () => ({ get: mockGet, post: jest.fn() }) }));
-jest.mock('react-toastify', () => ({ toast: { success: jest.fn(), error: jest.fn() } }));
+jest.mock('app/shared-components/toast', () => ({ toast: { success: jest.fn(), error: jest.fn() } }));
 
 import { useMyCivicWallet, useSpendingBalance } from '../hooks/useCivicTaxRepo';
 

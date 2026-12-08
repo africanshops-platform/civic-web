@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { useQuery, useMutation, useQueryClient } from 'react-query';
-import { toast } from 'react-toastify';
+import { toast } from 'app/shared-components/toast';
 import { AuthApi } from 'app/configs/data/client/RepositoryAuthClient';
 import useCivicWebAuth from 'src/app/hooks/useCivicWebAuth';
 import { electionInArea } from './electionArea';
