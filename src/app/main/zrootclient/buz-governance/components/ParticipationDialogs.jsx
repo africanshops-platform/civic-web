@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Alert, Button, Dialog, DialogActions, DialogContent, DialogTitle, IconButton, TextField } from '@mui/material';
 import { Add, Close } from '@mui/icons-material';
-import { toast } from 'react-toastify';
+import { toast } from 'app/shared-components/toast';
 import { useCreatePetition, useCreatePoll, useNominate } from '../hooks/useGovernanceRepo';
 
 const NOTICE = 'This is a community-run space. It is not a government service.';

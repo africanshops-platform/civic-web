@@ -17,7 +17,7 @@ import {
 } from '@mui/material';
 import LockOutlinedIcon from '@mui/icons-material/LockOutlined';
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
-import { toast } from 'react-toastify';
+import { toast } from 'app/shared-components/toast';
 import {
 	useAboutYou,
 	useCreateChangeRequest,

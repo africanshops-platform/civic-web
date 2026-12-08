@@ -1,4 +1,4 @@
-import { toast } from 'react-toastify';
+import { toast } from 'app/shared-components/toast';
 import FloodlightsPage from './shared/FloodlightsPage';
 import { Avatar, naira, Pill } from './shared/flHelpers';
 
