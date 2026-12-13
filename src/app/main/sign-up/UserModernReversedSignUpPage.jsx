@@ -1,3 +1,5 @@
+import { referralParams } from "app/shared-components/referral/referralStore";
+import { useSearchParams } from "react-router-dom";
 import { Controller, useForm } from "react-hook-form";
 import Button from "@mui/material/Button";
 import Checkbox from "@mui/material/Checkbox";
@@ -216,6 +218,10 @@ function UserModernReversedSignUpPage() {
   const businezLga = watch("businezLga");
   const market = watch("market");
 
+  // reg-220: the referral code (any page the link opened, newest link wins, no expiry) rides on the sign-up call.
+  const [searchParams] = useSearchParams();
+  const referral = useMemo(() => referralParams(`?${searchParams.toString()}`), [searchParams]);
+
   const shopregistry = {
     ...getValues(),
     businessCountry: getValues()?.location?.id,
@@ -223,6 +229,7 @@ function UserModernReversedSignUpPage() {
     businezLga: getValues()?.businezLga?.id,
     tradehub: getValues()?.tradehub?.id,
     market: getValues()?.market?.id,
+    ...(referral ? { referral } : {}),
   };
 
   function onSubmit() {
