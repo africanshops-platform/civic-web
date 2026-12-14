@@ -41,7 +41,13 @@ export const serializeQuery = (query) => {
 
 export const preSignUp = (formData) => Api().post('/authuser/pre-signup', formData);
 
-export const preSignUpWithOtp = (formData) => Api().post('/auth-user/pre-signup-with-otp', formData); // (Msvs => Done)
+// reg-220: the gateway reads adminref/merchantref/usersref as QUERY params on this POST, so a referral code carried in
+// formData.referral is re-attached here as a query string (same as customer web).
+export const preSignUpWithOtp = (formData) => {
+	const { referral, ...body } = formData ?? {};
+	const qs = referral ? `?${serializeQuery(referral)}` : '';
+	return Api().post(`/auth-user/pre-signup-with-otp${qs}`, body);
+}; // (Msvs => Done)
 
 export const preUserRegistration = (formData) => Api().post('/authuser/register-preuser', formData);
 
