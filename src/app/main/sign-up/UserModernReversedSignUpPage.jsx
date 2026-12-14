@@ -205,7 +205,9 @@ function UserModernReversedSignUpPage() {
     isLoading: settingsLoading,
     refetch: refetchSettings,
   } = useGetUserAppSetting();
-  const usersRegistrationEnabled = appSettings?.data?.payload?.usersRegistrationEnabled;
+  // off when the platform switch OR the civic-only switch (reg-261) is explicitly false
+  const usersRegistrationEnabled =
+    appSettings?.data?.payload?.civicRegistrationEnabled === false ? false : appSettings?.data?.payload?.usersRegistrationEnabled;
   const { control, formState, handleSubmit, setValue, watch, getValues } = useForm({
     mode: "onChange",
     defaultValues,
