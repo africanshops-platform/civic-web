@@ -14,6 +14,8 @@ const baseDomain = import.meta.env.VITE_API_BASE_URL_PROD; /** production & dev 
  ################################## */
 
 export const customHeaders = {
+	// reg-261: tells the gateway this call comes from the civic app, so the civic-only sign-in and sign-up switches apply to it
+	'x-client-app': 'civic',
 	Accept: 'application/json'
 };
 
