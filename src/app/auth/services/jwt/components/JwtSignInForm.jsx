@@ -131,7 +131,9 @@ function JwtSignInForm() {
     refetch: refetchSettings,
   } = useGetUserAppSetting();
 
-  const usersLoginEnabled = appSettings?.data?.payload?.usersLoginEnabled;
+  // off when the platform switch OR the civic-only switch (reg-261) is explicitly false; anything else (loading, missing) stays on
+  const usersLoginEnabled =
+    appSettings?.data?.payload?.civicLoginEnabled === false ? false : appSettings?.data?.payload?.usersLoginEnabled;
   // console.log("usersLoginEnabled", usersLoginEnabled);
 
   const { control, formState, handleSubmit } = useForm({
